@@ -19,6 +19,10 @@
       "destination": "/zenduone-man-down-simulation"
     },
     {
+      "source": "/mobile-tracking",
+      "destination": "/zenduone-mobile-tracking-prototype"
+    },
+    {
       "source": "/airport",
       "destination": "/zenduone-airport-prototype"
     },

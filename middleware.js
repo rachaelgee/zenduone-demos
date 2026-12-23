@@ -5,7 +5,7 @@
  *   SALES_KIT_PASSCODES  JSON, e.g. {"shuttle":"...","deck-waste":"..."}
  *                        "all" = ZenduIT team password: every item and the home page
  *                        "reseller" = reseller password: every item, not the home page
- *   SALES_KIT_PASSCODES_MORE  same format, for items added later (e.g. {"man-down":"..."})
+ *   SALES_KIT_PASSCODES_MORE  same format, for items added later (e.g. {"man-down":"...","mobile-tracking":"..."})
  *   SALES_KIT_SECRET     random string used to sign the "unlocked" cookies
  * Changing a code locks out everyone who used the old one. Redeploy after changing a variable.
  */
@@ -21,6 +21,7 @@ const ITEMS = {
   'waste':            ['Waste demo', ['/waste', '/zenduwork-waste-prototype']],
   'waste-simulation': ['Waste live simulation', ['/waste-simulation', '/zenduwork-waste-simulation']],
   'man-down':         ['Man Down simulation', ['/man-down', '/zenduone-man-down-simulation']],
+  'mobile-tracking':  ['Mobile tracking demo', ['/mobile-tracking', '/zenduone-mobile-tracking-prototype']],
   'airport':          ['Airport demo', ['/airport', '/zenduone-airport-prototype']],
   'live-map':         ['Live Map demo', ['/live-map', '/zenduone-live-map-prototype']],
   'fleet-safety':     ['Fleet safety demo', ['/fleet-safety', '/zenduone-fleet-safety-prototype', '/driver-safety', '/zenduone-driver-safety-prototype']],

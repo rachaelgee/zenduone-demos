@@ -27,3 +27,7 @@ The codes are not in this repo. They live in the Vercel project's environment va
 
 To change or revoke a code, edit `SALES_KIT_PASSCODES` (or `SALES_KIT_PASSCODES_MORE` for Man Down) in Vercel and redeploy. Anyone who used the old code is asked again.
 
+
+## Languages
+
+The Shuttle prototype has an English / Español / Português switch in its header (or open it with `?lang=es` / `?lang=pt`). Screen text is translated in the page; Spanish and Portuguese narration (Kokoro `ef_dora` / `pf_dora`) loads on demand from `audio/shuttle-es.json` and `audio/shuttle-pt.json`. `audio/` is public (no passcode), like `img/` and `vendor/`.

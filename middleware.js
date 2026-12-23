@@ -10,7 +10,7 @@
  * Changing a code locks out everyone who used the old one. Redeploy after changing a variable.
  */
 export const config = {
-  matcher: ['/((?!vendor/|img/|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png).*)'],
+  matcher: ['/((?!vendor/|img/|audio/|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png).*)'],
 };
 
 const DAYS = 30;

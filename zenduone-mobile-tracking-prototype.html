@@ -2130,6 +2130,31 @@ updatePlayBtn();
       [/^← Back to (\w+)’s (dispatch dashboard|driver app|phone|web app)$/, function (m, n, app) { return "← Retour " + (app === "phone" ? "au " : "à l’") + a[app] + " " + de(n, l); }],
       [/^(\w+)’s (dispatch dashboard|driver app|phone|web app)$/, function (m, n, app) { return (app === "phone" ? "Le " : "L’") + a[app] + " " + de(n, l); }],
       [/^(\w+)’s morning$/, function (m, n) { return "Matinée " + de(n, l); }],
+      [/^ETA (\S+ (?:AM|PM)) · (.+)$/, function (m, t, r) { return "Arrivée " + t + " · " + tr(r); }],
+      [/^(\d+) min away$/, function (m, n) { return "à " + n + " min"; }],
+      [/^(\d+) min late$/, function (m, n) { return n + " min de retard"; }],
+      [/^Delayed (\d+) min$/, function (m, n) { return "Retard de " + n + " min"; }],
+      [/^(\w+)’s Trip$/, function (m, n) { return "Trajet " + de(n, l); }],
+      [/^(\w+)’s stop$/, function (m, n) { return "Arrêt " + de(n, l); }],
+      [/^(Routes|Buses|Stops|Students|Guardians|Travellers|Vehicles|Drivers) \((\d+)\)$/, function (m, w, n) { var T = { Routes: "Itinéraires", Buses: "Bus", Stops: "Arrêts", Students: "Élèves", Guardians: "Tuteurs", Travellers: "Passagers", Vehicles: "Véhicules", Drivers: "Conducteurs" }; return T[w] + " (" + n + ")"; }],
+      [/^Bus (\d{2,4})$/, function (m, n) { return "Bus " + n; }],
+      [/^Bus (\d{2,4}) · (.+)$/, function (m, n, r) { return "Bus " + n + " · " + tr(r); }],
+      [/^Bus (\d{2,4}) is at (.+)\.$/, function (m, n, s) { return "Le bus " + n + " est à " + s + "."; }],
+      [/^(\d+) stops · (.+)$/, function (m, n, r) { return n + " arrêts · " + r; }],
+      [/^\((.+)\) Bus (\d+) (is arriving at|arrives at) (.+) in$/, function (m, r, n, v, s) { return "(" + r + ") Le bus " + n + " arrive à " + s + " dans"; }],
+      [/^Arrives at (.+):$/, function (m, s) { return "Arrive à " + s + " :"; }],
+      [/^Arrived at (.+)$/, function (m, s) { return "Arrivé à " + s; }],
+      [/^(turn|Turn) (left|right) onto (.+)$/, function (m, t, d, s) { return (t === "turn" ? "tournez " : "Tournez ") + (d === "left" ? "à gauche" : "à droite") + " sur " + s; }],
+      [/^(continue|Continue) onto (.+)$/, function (m, t, s) { return (t === "continue" ? "continuez" : "Continuez") + " sur " + s; }],
+      [/^(stop|Stop) at (.+)$/, function (m, t, s) { return (t === "stop" ? "arrêtez-vous" : "Arrêtez-vous") + " à " + s; }],
+      [/^(arrive|Arrive) at (.+)$/, function (m, t, s) { return (t === "arrive" ? "arrivée" : "Arrivée") + " à " + s; }],
+      [/^(\d+) students? to pick up$/, function (m, n) { return n + (n === "1" ? " élève à prendre" : " élèves à prendre"); }],
+      [/^(\S+ AM) · (departed|arriving|expecting|arrived|end)$/, function (m, t, s) { var W = { departed: "parti", arriving: "en approche", expecting: "attendu", arrived: "arrivé", end: "fin" }; return t + " · " + W[s]; }],
+      [/^(\w+) tapped in$/, function (m, n) { return n + " a badgé"; }],
+      [/^(\w+) tapped in\. Dispatch and family notified\.$/, function (m, n) { return n + " a badgé. Répartiteur et famille prévenus."; }],
+      [/^Tap (.+)’s card on the reader$/, function (m, n) { return "Passez la carte " + de(n, l) + " sur le lecteur"; }],
+      [/^(\d+) students?$/, function (m, n) { return n + (n === "1" ? " élève" : " élèves"); }],
+      [/^(\d+) stops?$/, function (m, n) { return n + (n === "1" ? " arrêt" : " arrêts"); }],
       [/^(\d+) min$/, function (m, n) { return n + " min"; }]
     ].concat(window.__I18N_RULES ? window.__I18N_RULES(l, de) : []);
   }
@@ -2281,6 +2306,8 @@ updatePlayBtn();
     document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
     if (lang !== "en") { busy = true; walk(document.body); busy = false; }
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    /* follow a host page (e.g. the Hub) that sets <html lang> on this page */
+    try { new MutationObserver(function () { var h = (document.documentElement.lang || "").toLowerCase().slice(0, 2); if (h !== lang && LANGS.some(function (L) { return L[0] === h; })) setLang(h); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

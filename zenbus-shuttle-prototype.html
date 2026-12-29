@@ -2004,6 +2004,8 @@ updatePlayBtn();
     document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
     if (lang !== "en") { busy = true; walk(document.body); busy = false; }
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    /* follow a host page (e.g. the Hub) that sets <html lang> on this page */
+    try { new MutationObserver(function () { var h = (document.documentElement.lang || "").toLowerCase().slice(0, 2); if (h !== lang && LANGS.some(function (L) { return L[0] === h; })) setLang(h); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

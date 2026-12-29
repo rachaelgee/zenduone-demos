@@ -1815,6 +1815,47 @@ updatePlayBtn();
     es: { left: "a la izquierda", right: "a la derecha", departed: "salió", arriving: "llegando", expecting: "esperado", arrived: "llegó", end: "final" },
     pt: { left: "à esquerda", right: "à direita", departed: "partiu", arriving: "chegando", expecting: "aguardado", arrived: "chegou", end: "final" }
   };
+  /* status + duration lines shared by the fleet prototypes: "Idling for 25m", "Stopped for 2d" */
+  var DW = { es: { Sun: "dom", Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb" }, pt: { Sun: "dom", Mon: "seg", Tue: "ter", Wed: "qua", Thu: "qui", Fri: "sex", Sat: "sáb" }, fr: { Sun: "dim.", Mon: "lun.", Tue: "mar.", Wed: "mer.", Thu: "jeu.", Fri: "ven.", Sat: "sam." } };
+  var MO = { es: { Jan: "ene", Feb: "feb", Mar: "mar", Apr: "abr", May: "may", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "sep", Oct: "oct", Nov: "nov", Dec: "dic" }, pt: { Jan: "jan", Feb: "fev", Mar: "mar", Apr: "abr", May: "mai", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "set", Oct: "out", Nov: "nov", Dec: "dez" }, fr: { Jan: "janv.", Feb: "févr.", Mar: "mars", Apr: "avr.", May: "mai", Jun: "juin", Jul: "juil.", Aug: "août", Sep: "sept.", Oct: "oct.", Nov: "nov.", Dec: "déc." } };
+  var DTRE = /^(?=.*(?:\d (?:AM|PM)|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d|\b(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b))(?:[\s\d,:·\-–\/()+]|AM|PM|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Sun|Mon|Tue|Wed|Thu|Fri|Sat)+$/;
+  function dt(s, l) {
+    s = s.replace(/(\d{1,2}):(\d{2}) (AM|PM)/g, function (q, h, mi, ap) {
+      if (l === "es") return h + ":" + mi + (ap === "AM" ? " a. m." : " p. m.");
+      var H = +h % 12 + (ap === "PM" ? 12 : 0); return H + ":" + mi; });
+    s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(, (\d{4}))?/g, function (q, mo, d, x, y) { return d + " " + MO[l][mo] + (y ? " " + y : ""); });
+    s = s.replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b,?/g, function (q, d) { return DW[l][d]; });
+    return s;
+  }
+  function common(l) {
+    var ST = { es: { Idling: "En ralentí hace", Stopped: "Detenido hace", Moving: "En movimiento hace", Offline: "Desconectado hace", Driving: "Conduciendo hace" },
+               pt: { Idling: "Em marcha lenta há", Stopped: "Parado há", Moving: "Em movimento há", Offline: "Offline há", Driving: "Dirigindo há" },
+               fr: { Idling: "Au ralenti depuis", Stopped: "À l’arrêt depuis", Moving: "En mouvement depuis", Offline: "Hors ligne depuis", Driving: "En conduite depuis" } }[l];
+    var U = { es: { h: " h", m: " min", d: " d", s: " s" }, pt: { h: " h", m: " min", d: " d", s: " s" }, fr: { h: " h", m: " min", d: " j", s: " s" } }[l];
+    function dur(x) { return x.replace(/(\d+)([hmds])\b/g, function (q, n, u) { return n + U[u]; }); }
+    return [
+      [/^(Idling|Stopped|Moving|Offline|Driving) for ((?:\d+[hmds] ?)+)$/, function (m, s, d) { return ST[s] + " " + dur(d.trim()); }],
+      [/^(Idling|Stopped|Moving|Offline|Driving) for ((?:\d+[hmds] ?)+) · (.+)$/, function (m, s, d, r) { return ST[s] + " " + dur(d.trim()) + " · " + tr(r); }],
+      [/^Showing (\d+) - (\d+) of (\d+) results$/, function (m, a, b, c) { return { es: "Mostrando " + a + " - " + b + " de " + c + " resultados", pt: "Mostrando " + a + " - " + b + " de " + c + " resultados", fr: "Affichage de " + a + " à " + b + " sur " + c + " résultats" }[l]; }],
+      [/^(\d+) min ago$/, function (m, n) { return { es: "hace " + n + " min", pt: "há " + n + " min", fr: "il y a " + n + " min" }[l]; }],
+      [/^Work Order · (.+)$/, function (m, a) { return { es: "Orden de trabajo · ", pt: "Ordem de serviço · ", fr: "Ordre de travail · " }[l] + a; }],
+      [/^(WO-\d+) · (.+)$/, function (m, a, b) { return a + " · " + tr(b); }],
+      [/^Good (morning|afternoon), (.+)! (\d+) items need you today\.$/, function (m, g, n, c) { var am = g === "morning"; return { es: (am ? "¡Buenos días, " : "¡Buenas tardes, ") + n + "! Hoy tienes " + c + " pendientes.", pt: (am ? "Bom dia, " : "Boa tarde, ") + n + "! " + c + " itens precisam de você hoje.", fr: "Bonjour, " + n + " ! " + c + " éléments vous attendent aujourd’hui." }[l]; }],
+      [/^Triggered (\d+)s ago[\s\u00a0]·\s?(.+)$/, function (m, n, t) { return { es: "Activada hace " + n + " s · ", pt: "Disparado há " + n + " s · ", fr: "Déclenchée il y a " + n + " s · " }[l] + t; }],
+      [/^Triggered (\d+)m ago[\s\u00a0]·\s?(.+)$/, function (m, n, t) { return { es: "Activada hace " + n + " min · ", pt: "Disparado há " + n + " min · ", fr: "Déclenchée il y a " + n + " min · " }[l] + t; }],
+      [/^Overdue · last (.+)$/, function (m, t) { return { es: "Atrasado · último ", pt: "Atrasado · último ", fr: "En retard · dernier " }[l] + t; }],
+      [/^(.+) marked safe · monitoring resumed$/, function (m, n) { return n + { es: " marcado a salvo · monitoreo reanudado", pt: " marcado como seguro · monitoramento retomado", fr: " signalé en sécurité · surveillance reprise" }[l]; }],
+      [/^last (\d{1,2}:\d{2}(?: [AP]M)?)$/, function (m, t) { return { es: "último ", pt: "último ", fr: "dernier " }[l] + t; }],
+      [/^(No response|Overdue) \(last (.+)\)$/, function (m, a, t) { return tr(a) + " (" + { es: "último ", pt: "último ", fr: "dernier " }[l] + t + ")"; }],
+      [/^Checked in (\d{1,2}:\d{2}(?: [AP]M)?)$/, function (m, t) { return { es: "Entrada marcada ", pt: "Check-in ", fr: "Service commencé " }[l] + t; }],
+      [/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, function (m, d, mo, n) { return DW[l][d] + " " + n + " " + MO[l][mo]; }],
+      [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})$/, function (m, mo, n, y) { return n + " " + MO[l][mo] + " " + y; }],
+      [/^· (Zendu[A-Z]+(?: [A-Z][a-z]+)?) · (.+)$/, function (m, app, r) { return "· " + app + " · " + (DTRE.test(r) ? dt(r, l) : tr(r)); }],
+      [/^([+\-−↑↓]? ?)(\d+)(?:\.(\d+))? pts$/, function (m, p, a, b) { return p + a + (b ? "," + b : "") + (l === "fr" ? " pts" : " pts"); }],
+      [DTRE, function (m) { return dt(m, l); }],
+      [/^(\d+)m idle$/, function (m, n) { return { es: n + " min en ralentí", pt: n + " min em marcha lenta", fr: n + " min au ralenti" }[l]; }]
+    ];
+  }
   function rulesFr() {
     var a = APPS.fr, l = "fr";
     return [
@@ -1854,7 +1895,7 @@ updatePlayBtn();
       [/^(\d+) students?$/, function (m, n) { return n + (n === "1" ? " élève" : " élèves"); }],
       [/^(\d+) stops?$/, function (m, n) { return n + (n === "1" ? " arrêt" : " arrêts"); }],
       [/^(\d+) min$/, function (m, n) { return n + " min"; }]
-    ].concat(window.__I18N_RULES ? window.__I18N_RULES(l, de) : []);
+    ].concat(common(l)).concat(window.__I18N_RULES ? window.__I18N_RULES(l, de) : []);
   }
   function rules(l) {
     if (l === "fr") return rulesFr();
@@ -1896,7 +1937,7 @@ updatePlayBtn();
       [/^(\d+) students?$/, function (m, n) { return n + (es ? (n === "1" ? " estudiante" : " estudiantes") : (n === "1" ? " aluno" : " alunos")); }],
       [/^(\d+) stops?$/, function (m, n) { return n + (es ? (n === "1" ? " parada" : " paradas") : (n === "1" ? " parada" : " paradas")); }],
       [/^(\d+) min$/, function (m, n) { return n + " min"; }]
-    ].concat(window.__I18N_RULES ? window.__I18N_RULES(l, de) : []);
+    ].concat(common(l)).concat(window.__I18N_RULES ? window.__I18N_RULES(l, de) : []);
   }
   var RULES = { es: rules("es"), pt: rules("pt"), fr: rules("fr") };
 
@@ -1913,10 +1954,18 @@ updatePlayBtn();
     for (var j = 0; j < F.length; j++) { if (out.indexOf(F[j]) > -1) out = out.split(F[j]).join(d[F[j]]); }
     return out;
   }
+  function post(s, l) {
+    if (typeof s !== "string" || !/\d (AM|PM)\b/.test(s)) return s;
+    s = s.replace(/ · last (\d)/g, function (q, d) { return { es: " · último ", pt: " · último ", fr: " · dernier " }[l] + d; });
+    s = s.replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (?=\d)/g, function (q, d) { return DW[l][d] + " "; });
+    return s.replace(/(\d{1,2}):(\d{2}) (AM|PM)\b/g, function (q, h, mi, ap) {
+      if (l === "es") return h + ":" + mi + (ap === "AM" ? " a. m." : " p. m.");
+      var H = +h % 12 + (ap === "PM" ? 12 : 0); return (H < 10 && h.length === 2 ? "0" : "") + H + ":" + mi; });
+  }
   function tr(s) {
     if (lang === "en" || s == null) return s;
     var c = cache[lang], hit = c.get(s);
-    if (hit === undefined) { hit = core(s, lang); c.set(s, hit); }
+    if (hit === undefined) { hit = post(core(s, lang), lang); c.set(s, hit); }
     return hit;
   }
   window.__tr = function (s) { return tr(s); };
@@ -1980,7 +2029,7 @@ updatePlayBtn();
     + "html[lang=es] .roles button,html[lang=es] .top .mode,html[lang=pt-BR] .roles button,html[lang=pt-BR] .top .mode{white-space:nowrap}"
     + "@media (max-width:760px){.langsw .lg-ic{display:none}.langsw button{min-width:30px;padding:0 6px}}";
   function mount() {
-    var host = document.querySelector(".hdr-act"); if (!host || document.getElementById("langSw")) return;
+    var host = document.querySelector(".hdr-act") || document.querySelector("[data-langsw-host]"); if (!host || document.getElementById("langSw")) return;
     var s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
     var g = document.createElement("div"); g.className = "langsw"; g.id = "langSw"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Language"); g.setAttribute("data-no-i18n", "");
     g.innerHTML = '<span class="lg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>'

@@ -2601,6 +2601,15 @@ updatePlayBtn();
   /* status + duration lines shared by the fleet prototypes: "Idling for 25m", "Stopped for 2d" */
   var DW = { es: { Sun: "dom", Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb" }, pt: { Sun: "dom", Mon: "seg", Tue: "ter", Wed: "qua", Thu: "qui", Fri: "sex", Sat: "sáb" }, fr: { Sun: "dim.", Mon: "lun.", Tue: "mar.", Wed: "mer.", Thu: "jeu.", Fri: "ven.", Sat: "sam." } };
   var MO = { es: { Jan: "ene", Feb: "feb", Mar: "mar", Apr: "abr", May: "may", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "sep", Oct: "oct", Nov: "nov", Dec: "dic" }, pt: { Jan: "jan", Feb: "fev", Mar: "mar", Apr: "abr", May: "mai", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "set", Oct: "out", Nov: "nov", Dec: "dez" }, fr: { Jan: "janv.", Feb: "févr.", Mar: "mars", Apr: "avr.", May: "mai", Jun: "juin", Jul: "juil.", Aug: "août", Sep: "sept.", Oct: "oct.", Nov: "nov.", Dec: "déc." } };
+  var DTRE = /^(?=.*(?:\d (?:AM|PM)|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d|\b(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b))(?:[\s\d,:·\-–\/()+]|AM|PM|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Sun|Mon|Tue|Wed|Thu|Fri|Sat)+$/;
+  function dt(s, l) {
+    s = s.replace(/(\d{1,2}):(\d{2}) (AM|PM)/g, function (q, h, mi, ap) {
+      if (l === "es") return h + ":" + mi + (ap === "AM" ? " a. m." : " p. m.");
+      var H = +h % 12 + (ap === "PM" ? 12 : 0); return H + ":" + mi; });
+    s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(, (\d{4}))?/g, function (q, mo, d, x, y) { return d + " " + MO[l][mo] + (y ? " " + y : ""); });
+    s = s.replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b,?/g, function (q, d) { return DW[l][d]; });
+    return s;
+  }
   function common(l) {
     var ST = { es: { Idling: "En ralentí hace", Stopped: "Detenido hace", Moving: "En movimiento hace", Offline: "Desconectado hace", Driving: "Conduciendo hace" },
                pt: { Idling: "Em marcha lenta há", Stopped: "Parado há", Moving: "Em movimento há", Offline: "Offline há", Driving: "Dirigindo há" },
@@ -2624,6 +2633,9 @@ updatePlayBtn();
       [/^Checked in (\d{1,2}:\d{2}(?: [AP]M)?)$/, function (m, t) { return { es: "Entrada marcada ", pt: "Check-in ", fr: "Service commencé " }[l] + t; }],
       [/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, function (m, d, mo, n) { return DW[l][d] + " " + n + " " + MO[l][mo]; }],
       [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})$/, function (m, mo, n, y) { return n + " " + MO[l][mo] + " " + y; }],
+      [/^· (Zendu[A-Z]+(?: [A-Z][a-z]+)?) · (.+)$/, function (m, app, r) { return "· " + app + " · " + (DTRE.test(r) ? dt(r, l) : tr(r)); }],
+      [/^([+\-−↑↓]? ?)(\d+)(?:\.(\d+))? pts$/, function (m, p, a, b) { return p + a + (b ? "," + b : "") + (l === "fr" ? " pts" : " pts"); }],
+      [DTRE, function (m) { return dt(m, l); }],
       [/^(\d+)m idle$/, function (m, n) { return { es: n + " min en ralentí", pt: n + " min em marcha lenta", fr: n + " min au ralenti" }[l]; }]
     ];
   }
@@ -2725,10 +2737,18 @@ updatePlayBtn();
     for (var j = 0; j < F.length; j++) { if (out.indexOf(F[j]) > -1) out = out.split(F[j]).join(d[F[j]]); }
     return out;
   }
+  function post(s, l) {
+    if (typeof s !== "string" || !/\d (AM|PM)\b/.test(s)) return s;
+    s = s.replace(/ · last (\d)/g, function (q, d) { return { es: " · último ", pt: " · último ", fr: " · dernier " }[l] + d; });
+    s = s.replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (?=\d)/g, function (q, d) { return DW[l][d] + " "; });
+    return s.replace(/(\d{1,2}):(\d{2}) (AM|PM)\b/g, function (q, h, mi, ap) {
+      if (l === "es") return h + ":" + mi + (ap === "AM" ? " a. m." : " p. m.");
+      var H = +h % 12 + (ap === "PM" ? 12 : 0); return (H < 10 && h.length === 2 ? "0" : "") + H + ":" + mi; });
+  }
   function tr(s) {
     if (lang === "en" || s == null) return s;
     var c = cache[lang], hit = c.get(s);
-    if (hit === undefined) { hit = core(s, lang); c.set(s, hit); }
+    if (hit === undefined) { hit = post(core(s, lang), lang); c.set(s, hit); }
     return hit;
   }
   window.__tr = function (s) { return tr(s); };

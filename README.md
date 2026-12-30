@@ -14,6 +14,7 @@ Static site: one self-contained HTML file per demo, deck and brochure. Deployed 
 
 ## Decks & brochures
 - /deck/school-bus and /deck/shuttle — personalisable ZenBUS School Bus and Shuttle seller decks, built on the approved product decks from Featurebase (/deck/school-shuttle redirects to /deck/school-bus) (PDF, PowerPoint, Google Slides, Present). Libraries are self-hosted in /vendor.
+- /deck/mobile-tracking: personalisable (customer, logo, brand colours, customer needs setup slide) ZenduONE mobile tracking seller deck (11 slides), with screens from the mobile tracking demo
 - /deck/waste and /brochure/waste: personalisable (customer, logo, brand colours) Zenduit Waste deck (11 slides) and value-proposition brochure (4 pages: 3 from the value proposition plus a back page with the leak assessment, next step and contact; pages or flip book view), built from Larissa's Claude Design files
 - /brochure/zenbus — ZenBUS flip-book brochure; sellers personalise it and copy a customer link (details travel after # so they stay out of server logs). page-flip is self-hosted in /vendor.
 

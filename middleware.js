@@ -29,6 +29,7 @@ const ITEMS = {
   'deck-school-bus':  ['School Bus seller deck', ['/deck/school-bus', '/seller-deck-school-bus', '/deck/school-shuttle', '/seller-deck-school-shuttle']],
   'deck-shuttle':     ['Shuttle seller deck', ['/deck/shuttle', '/seller-deck-shuttle']],
   'deck-waste':       ['Waste seller deck', ['/deck/waste', '/seller-deck-waste']],
+  'deck-mobile-tracking': ['Mobile tracking seller deck', ['/deck/mobile-tracking', '/seller-deck-mobile-tracking']],
   'brochure-zenbus':  ['School Bus brochure', ['/brochure/zenbus', '/brochure-zenbus']],
   'brochure-waste':   ['Waste brochure', ['/brochure/waste', '/seller-brochure-waste']],
 };

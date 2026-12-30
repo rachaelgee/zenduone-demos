@@ -51,6 +51,10 @@
       "destination": "/seller-deck-waste"
     },
     {
+      "source": "/deck/mobile-tracking",
+      "destination": "/seller-deck-mobile-tracking"
+    },
+    {
       "source": "/brochure/zenbus",
       "destination": "/brochure-zenbus"
     },

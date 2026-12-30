@@ -10,7 +10,7 @@ Static site: one self-contained HTML file per demo, deck and brochure. Deployed 
 - /maintenance — Maintenance guided prototype (driver, planner, technician; built by Astrid)
 - /waste-simulation — Waste live simulation (presenter)
 - /man-down — Man Down live simulation (presenter)
-- /mobile-tracking — Mobile tracking guided prototype (fleet manager, driver): drivers tracked by phone with the ZenduONE Driver app, no hardware; English, Spanish and Portuguese
+- /mobile-tracking — Mobile tracking guided prototype (fleet manager, driver): drivers tracked by phone with the ZenduONE Driver app, no hardware
 
 ## Decks & brochures
 - /deck/school-bus and /deck/shuttle — personalisable ZenBUS School Bus and Shuttle seller decks, built on the approved product decks from Featurebase (/deck/school-shuttle redirects to /deck/school-bus) (PDF, PowerPoint, Google Slides, Present). Libraries are self-hosted in /vendor.
@@ -32,4 +32,4 @@ To change or revoke a code, edit `SALES_KIT_PASSCODES` (or `SALES_KIT_PASSCODES_
 
 ## Languages
 
-The Shuttle and Mobile tracking prototypes have an English / Español / Português switch in their header (or open it with `?lang=es` / `?lang=pt`). Screen text is translated in the page; Spanish and Portuguese narration (Kokoro `ef_dora` / `pf_dora`) loads on demand from `audio/<demo>-es.json` and `audio/<demo>-pt.json`. `audio/` is public (no passcode), like `img/` and `vendor/`.
+Every prototype and simulation has an English / Español / Português / Français switch in its header (or open it with `?lang=es`, `?lang=pt` or `?lang=fr`). Screen text is translated in the page; narration (Kokoro `ef_dora` / `pf_dora` / `ff_siwis`) loads on demand from `audio/<demo>-es.json`, `-pt.json` and `-fr.json`. `audio/` is public (no passcode), like `img/` and `vendor/`.
